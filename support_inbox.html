@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pehla Kadam · Support inbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F6F4;color:#18181B;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px}
+.wrap{max-width:1440px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid #E4E4E7;border-radius:12px}
+h1{margin:0;font-size:20px;font-weight:600}
+h2{margin:0;font-size:15px;font-weight:600}
+.muted{color:#52525B;font-size:13px}
+.small{font-size:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#52525B}
+input[type=text],input[type=password],input[type=number],input[type=search],select,textarea{font-family:inherit;font-size:14px;border:1px solid #D4D4D8;border-radius:8px;background:#fff;color:#18181B}
+input[type=text],input[type=password],input[type=number],input[type=search],select{height:40px;padding:0 10px}
+textarea{padding:10px;line-height:1.5;resize:vertical}
+button{font-family:inherit;font-size:13px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #D4D4D8;background:#fff;color:#18181B;cursor:pointer}
+button:hover{border-color:#A1A1AA}
+button.primary{background:#3B4FC4;border-color:#3B4FC4;color:#fff;font-weight:500}
+button.primary:hover{background:#2A3A99}
+button.ok{background:#15803D;border-color:#15803D;color:#fff;font-weight:500}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:900px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px}.kpi .v{margin-top:6px;font-size:22px;font-weight:600;word-break:break-word}
+.stage{border-radius:8px;padding:10px}.stage .v{margin-top:4px;font-size:16px;font-weight:500}
+.drop{border:1.5px dashed #A1A1AA;border-radius:12px;background:#fff;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;text-align:center;cursor:pointer}
+.drop.over{border-color:#3B4FC4;background:#F5F7FF}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.t th{text-align:left;font-weight:500;color:#52525B;background:#FAFAF9;padding:9px 10px;border-bottom:1px solid #E4E4E7;position:sticky;top:0}
+.t td{padding:9px 10px;border-bottom:1px solid #F0F0EE;vertical-align:top}
+.t tr.sel td{background:#F5F7FF}
+.t tr{cursor:pointer}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px}
+.src-regex{background:#ECFDF3;color:#14532D}.src-cache{background:#EFF6FF;color:#1E3A8A}.src-llm{background:#FFF4ED;color:#7C2D12}.src-manual{background:#F3E8FF;color:#581C87}.src-none{background:#F4F4F5;color:#3F3F46}
+.flag{background:#FEF9C3;color:#713F12;border-radius:4px;padding:2px 6px;font-size:12px}
+.st-approved{color:#14532D}.st-draft{color:#854D0E}.st-failed{color:#991B1B}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.main{flex:999 1 620px;min-width:0;overflow:hidden}
+.side{flex:1 1 380px;padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.checks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.pass{color:#14532D}.fail{color:#991B1B}
+.bar{height:10px;background:#3B4FC4;border-radius:4px}
+.bars{display:grid;grid-template-columns:190px 1fr 48px;gap:6px 10px;align-items:center;font-size:13px}
+.log{max-height:260px;overflow:auto}
+.notice{padding:10px 14px;border-radius:8px;font-size:13px}
+.n-info{background:#EFF6FF;color:#1E3A8A}.n-warn{background:#FEF9C3;color:#713F12}.n-err{background:#FEE2E2;color:#991B1B}.n-ok{background:#ECFDF3;color:#14532D}
+.pager{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #E4E4E7;flex-wrap:wrap}
+details summary{cursor:pointer;font-size:13px;color:#52525B}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F4F4F5;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="card" style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+  <div><h1>Support inbox</h1><div class="muted">Pehla Kadam (fictional) · first-pass tagging and reply drafts</div></div>
+  <div class="row">
+    <label class="f">Anthropic API key (held in this tab only)<input id="apiKey" type="password" placeholder="sk-ant-…" style="width:240px" autocomplete="off"></label>
+    <label class="f">Model<select id="model" style="width:210px"><option value="claude-haiku-5-5">Claude Haiku 5.5 (default)</option><option value="claude-haiku-4-5">Claude Haiku 4.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-sonnet-4-6">Claude Sonnet 4.6</option></select></label>
+    <button id="listModels" style="height:40px" title="Ask the API which models this key can use">List my models</button>
+    <label class="f">INR per USD<input id="fx" type="number" step="0.01" placeholder="enter rate" style="width:110px"></label>
+    <button class="primary" id="runBtn" style="height:44px">Run pipeline</button>
+  </div>
+</header>
+
+<details class="card" style="padding:12px 16px">
+  <summary>Settings: prices, batching, validation, cache</summary>
+  <div class="row" style="margin-top:12px">
+    <label class="f">Input $/1M tokens<input id="pIn" type="number" step="0.001" value="0.10" style="width:110px"></label>
+    <label class="f">Output $/1M<input id="pOut" type="number" step="0.001" value="0.50" style="width:110px"></label>
+    <label class="f">Cache write $/1M<input id="pCw" type="number" step="0.001" value="0.125" style="width:110px"></label>
+    <label class="f">Cache read $/1M<input id="pCr" type="number" step="0.001" value="0.01" style="width:110px"></label>
+    <label class="f">Messages per LLM call<input id="batch" type="number" value="25" min="1" max="100" style="width:110px"></label>
+    <label class="f">Review below confidence<input id="thr" type="number" step="0.05" value="0.7" style="width:110px"></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px;height:40px"><input id="validate" type="checkbox"> Validate: also send rule-tagged messages to the LLM and compare</label>
+    <button id="clearCache">Clear label cache</button>
+  </div>
+  <p class="muted small" style="margin:10px 0 0">Prices fill in when you pick a model. Input and output prices are Anthropic list prices checked 10 Dec 2026 (platform.claude.com/docs/en/models/overview; Haiku 5.5 for prompts ≤100k tokens). Cache prices are verified for Haiku 5.5 only; for the others they are estimated at 1.25× (write) and 0.1× (read) of the input price, the same ratio Haiku 5.5 uses. A model added by "List my models" has no known price: enter it here. The API key is never stored or written anywhere; it is sent only to api.anthropic.com.</p>
+</details>
+
+<div id="notice"></div>
+
+<section style="display:flex;flex-wrap:wrap;gap:16px">
+  <div id="drop" class="drop" style="flex:1 1 340px" tabindex="0" role="button" aria-label="Upload CSV">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+    <div style="font-weight:500">Drop a CSV here, or click to choose</div>
+    <div class="muted small" id="fileInfo">Needs columns message_id and message (received_at optional)</div>
+    <input id="file" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="card" style="flex:2 1 560px;padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+    <div class="muted" style="font-weight:500">Pipeline</div>
+    <div class="grid5">
+      <div class="stage" style="background:#F4F4F5"><div class="small muted">Normalise</div><div class="v" id="sNorm">—</div></div>
+      <div class="stage" style="background:#ECFDF3"><div class="small" style="color:#166534">Regex</div><div class="v" style="color:#14532D" id="sRegex">—</div></div>
+      <div class="stage" style="background:#EFF6FF"><div class="small" style="color:#1E40AF">Cache</div><div class="v" style="color:#1E3A8A" id="sCache">—</div></div>
+      <div class="stage" style="background:#FFF4ED"><div class="small" style="color:#9A3412">LLM</div><div class="v" style="color:#7C2D12" id="sLlm">—</div></div>
+      <div class="stage" style="background:#FEF9C3"><div class="small" style="color:#854D0E">Review</div><div class="v" style="color:#713F12" id="sFlag">—</div></div>
+    </div>
+    <div class="muted small" id="progress">Load a file to start.</div>
+  </div>
+</section>
+
+<section class="grid6">
+  <div class="card kpi"><div class="muted small">Rows</div><div class="v" id="kRows">0</div></div>
+  <div class="card kpi"><div class="muted small">Rule + cache coverage</div><div class="v" id="kCov">—</div></div>
+  <div class="card kpi"><div class="muted small">Drafts approved</div><div class="v" id="kDrafts">0 / 0</div></div>
+  <div class="card kpi"><div class="muted small">Spend (USD)</div><div class="v" id="kUsd">$0.0000</div></div>
+  <div class="card kpi"><div class="muted small">Spend (INR)</div><div class="v" id="kInr">—</div></div>
+  <div class="card kpi"><div class="muted small">Per 1,000 messages</div><div class="v" id="kPer">—</div></div>
+</section>
+
+<section class="split">
+  <div class="card main">
+    <div class="row" style="padding:12px;border-bottom:1px solid #E4E4E7;align-items:center">
+      <input id="q" type="search" placeholder="Search messages, IDs, replies" aria-label="Search" style="flex:1 1 220px">
+      <select id="fIntent" aria-label="Intent filter"><option value="">All intents</option></select>
+      <select id="fLang" aria-label="Language filter"><option value="">All languages</option><option>English</option><option>Hinglish</option><option>Hindi</option></select>
+      <select id="fSource" aria-label="Source filter"><option value="">All sources</option><option>regex</option><option>cache</option><option>llm</option><option>manual</option><option>none</option></select>
+      <select id="fStatus" aria-label="Status filter"><option value="">Any status</option><option value="flagged">Flagged for review</option><option value="selected">Selected</option><option value="draft">Has draft</option><option value="approved">Approved</option><option value="failed">Draft failed checks</option></select>
+      <button class="primary" id="draftBtn">Draft replies for selected (0)</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="t"><thead><tr>
+        <th scope="col" style="width:4%"><input type="checkbox" id="selAll" aria-label="Select all on page"></th>
+        <th scope="col" style="width:7%">ID</th>
+        <th scope="col" style="width:34%">Message</th>
+        <th scope="col" style="width:9%">Language</th>
+        <th scope="col" style="width:19%">Intent</th>
+        <th scope="col" style="width:9%">Source</th>
+        <th scope="col" style="width:7%">Conf.</th>
+        <th scope="col" style="width:11%">Reply</th>
+      </tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="pager"><button id="prev">Prev</button><button id="next">Next</button><span class="muted small" id="pageInfo"></span></div>
+  </div>
+
+  <aside class="card side" id="pane">
+    <div class="muted">Click a row to review it.</div>
+  </aside>
+</section>
+
+<section class="split">
+  <div class="card" style="flex:1 1 420px;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <h2>Intent breakdown</h2><div class="bars" id="bars"></div>
+    <h2 style="margin-top:8px">Source split</h2><div class="bars" id="srcBars"></div>
+    <div class="muted small" id="agree"></div>
+  </div>
+  <div class="card" style="flex:1 1 420px;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <h2>Usage log</h2>
+    <div class="muted small" id="usageSum">No API calls yet.</div>
+    <div class="log"><table class="t"><thead><tr><th scope="col" style="width:18%">Step</th><th scope="col" style="width:14%">Msgs</th><th scope="col" style="width:16%">In</th><th scope="col" style="width:16%">Out</th><th scope="col" style="width:16%">Cache</th><th scope="col" style="width:20%">USD</th></tr></thead><tbody id="usageBody"></tbody></table></div>
+    <h2 style="margin-top:8px">Export</h2>
+    <div class="row">
+      <button class="primary" id="expSub">Submission CSV (message_id, intent, draft_reply)</button>
+      <button id="expFull">Full results CSV</button>
+      <button id="expUsage">Usage JSON</button>
+    </div>
+    <div class="muted small">Submission CSV puts a reply only on approved drafts; every other row has an empty draft_reply.</div>
+  </div>
+</section>
+
+</div>
+
+<script>
+"use strict";
+// ================= Config shared with pipeline.py (keep in sync) =================
+const INTENTS = ["payment_failed","refund_request","certificate_not_received","login_issue","course_access","price_question","job_guarantee_question","stop_messages"];
+
+const PREFIX = /^(?:(?:urgent|please help|pls reply|please reply|hello sir|hello|hi|hey|sir|madam|bhai|bro|dear team|team)\b[\s,.!:]*)+/i;
+const SUFFIX = /(?:[\s,.!?]*\b(?:asap|thanks|thank you|thanku|pls|plz|please|urgent)\b|[\s!?.]+)+$/i;
+
+// First match wins; order encodes the tie-break rules.
+const TEMPLATES = [
+  ["stop_messages","T_stop",/^stop$|stop sending|mat bhejo|remove my number|unsubscribe/],
+  ["job_guarantee_question","T_job",/job guarantee|placement guarantee|internship|job milegi|companies call/],
+  ["payment_failed","T_pay",/payment failed|transaction failed|paisa kat gaya|amount deducted|debited|payment pending/],
+  ["refund_request","T_refund",/refund|cancel my order|return my money/],
+  ["certificate_not_received","T_cert",/certificate.*(?:kab|nahi|never|not|link|missing|didn|where)|(?:where|kab|nahi).*certificate/],
+  ["login_issue","T_login",/otp|login|log in|user not found|forgot password|reset email|logout/],
+  ["course_access","T_access",/\blocked\b|course khul nahi|purchased course|audio missing|videos? (?:are )?not loading/],
+  ["price_question","T_price",/price|discount|mehenga|\bemi\b|kitne ka|cost/],
+];
+
+const CLASSIFY_PROMPT = `You classify WhatsApp support messages for Pehla Kadam, an online course company in India.
+Messages are in English, Hindi written in Latin script (Hinglish), or a mix.
+
+Return exactly one intent per message from this list, spelled exactly:
+- payment_failed: a payment failed, is pending, or money was debited without a successful purchase
+- refund_request: wants money back, wants to cancel an order, or asks how refunds work
+- certificate_not_received: certificate missing, delayed, or its download link does not work
+- login_issue: cannot log in, OTP not arriving, user not found, password reset, login loop, logged out
+- course_access: logged in and paid, but cannot open, find, or play course content
+- price_question: price, discount, coupon, EMI, or why a course costs what it does
+- job_guarantee_question: job, placement, internship, or whether companies will hire after the course
+- stop_messages: wants fewer or no messages, unsubscribe, remove number, STOP
+
+Tie-break rules (apply in this order):
+1. Any request to stop or reduce messages -> stop_messages, even if other topics appear.
+2. Money debited or payment pending AND no access -> payment_failed (the money problem comes first).
+3. Payment succeeded but some content is locked or will not open -> course_access.
+4. Certificate download link broken -> certificate_not_received.
+5. Course will not open in the app while the user is logged in -> course_access, not login_issue.
+6. Mentions a certificate but asks about jobs or companies calling -> job_guarantee_question.
+7. Content problems (audio missing, videos not loading) -> course_access.
+
+Confidence: 0.0 to 1.0. Use below 0.7 when the message fits two intents or none well.
+
+Input: a JSON list of {"id": ..., "text": ...}.
+Output: ONLY a JSON list, one object per input, same order:
+[{"id": "...", "intent": "...", "confidence": 0.0}]
+No other text.`;
+
+const POLICY = `Pehla Kadam support reply policy:
+1. Payment failed with money debited: auto-reversal within 5-7 working days; ask for the UPI transaction ID; never promise an instant refund.
+2. Refunds: full refund within 7 days of purchase if under 30% of the course is watched; otherwise no refund, offer a course switch.
+3. Certificates are issued within 24 hours of passing the final test; name corrections take 48 hours.
+4. Never promise a job, placement or internship. Say what the course does: skills, a certificate, practice.
+5. Prices: Rs 249 per course; Data Analytics Pro Rs 1,499; no discount codes right now; EMI not available.
+6. 'STOP' or similar: confirm they are unsubscribed in one line, nothing else.
+7. Replies under 60 words, Hinglish if the customer wrote Hinglish, polite, no emojis.`;
+
+const STYLE_EXAMPLES = `Examples of the house style (follow their tone, length and structure):
+- "Hi, sorry for the trouble! Thodi der wait karke OTP dobara request karein aur check kar lijiye ki number sahi hai. Phir bhi na aaye, to apna registered phone number bhej dijiye, hum check karenge. Thank you!"
+- "Hi, sorry for the trouble! Failed payment ka refund 5-7 working days mein automatically aa jata hai. Please apna UPI transaction ID bhej dijiye, hum check karenge. Thank you!"
+- "Hi, congratulations test pass karne ke liye! Certificate final test ke 24 hours ke andar issue ho jata hai. Agar 24 hours ke baad bhi na mile, to apna registered phone number aur course name bhej dijiye, hum check karenge. Thank you!"
+- "Hi, no problem, we can help you! You get a full refund within 7 days of buying the course, if you've watched less than 30% of it. Otherwise, we can switch you to another course. Please share your course progress with us. Thank you!"
+- "Hi! Abhi EMI option available nahi hai. Data Analytics Pro Rs 1,499 ka hai, aur baaki courses Rs 249 ke hain. Thank you!"
+- "You've been unsubscribed. You won't get any more messages from us."`;
+
+const REPLY_PROMPT = `You write WhatsApp replies for Pehla Kadam customer support.
+${POLICY}
+
+Rules (all mandatory):
+- Start from the base reply you are given. Keep every fact, number and timeline in it exactly. Change wording only so it answers this customer's message.
+- Start with "Hi" and end with "Thank you!". Exception: STOP/unsubscribe replies are one short line with no greeting and no thank-you.
+- Tone: casual, warm, short. No filler such as "hope this helps", "let us know if you have any other questions", "koi aur sawaal ho to batayein".
+- Language: write in the language given. Hinglish means Hindi in Latin script mixed naturally with everyday English words (sorry, please, check karenge, registered phone number). Never use Devanagari script. Never use formal Hindi words like kripya, dhanyavad, asuvidha, sampark.
+- If the customer already said what is wrong, acknowledge that exact problem; never ask them to describe it again. Suggest only the simple steps in the base reply.
+- Never ask for personal details: no email, password, OTP, bank or card details, address, Aadhaar or PAN. You may ask only for: the UPI transaction ID (payments), course progress and purchase date (refunds), the registered phone number (login, certificate and course access issues only), a screenshot or the course/module name (certificate and access issues).
+- Never promise or guarantee anything. No timelines except the ones in the policy (5-7 working days, 7 days, 24 hours, 48 hours). No words like today, soon, jaldi, thoda time, definitely.
+- Never say a refund is approved. Never invent prices, discounts, offers, links or phone numbers.
+- Under 60 words. No emojis.
+
+${STYLE_EXAMPLES}
+
+Output ONLY the reply text.`;
+
+// Base replies in the house style. "hi" = Hinglish (also used for customers who write in Devanagari).
+// Keys: <lang> = default, <lang>_<subtype> = specific problem (see subtypeOf).
+const BASE = {
+  payment_failed:{
+    en:"Hi, sorry for the trouble! Money debited for a failed payment comes back to your account automatically within 5-7 working days. Please send your UPI transaction ID and we'll check. Thank you!",
+    hi:"Hi, sorry for the trouble! Failed payment ka refund 5-7 working days mein automatically aa jata hai. Please apna UPI transaction ID bhej dijiye, hum check karenge. Thank you!",
+    en_pending:"Hi, sorry for the trouble! If the payment stays pending and money was debited, it comes back to your account automatically within 5-7 working days. Please send your UPI transaction ID and we'll check. Thank you!",
+    hi_pending:"Hi, sorry for the trouble! Payment pending hai aur paisa kat gaya hai, to woh 5-7 working days mein automatically wapas aa jata hai. Please apna UPI transaction ID bhej dijiye, hum check karenge. Thank you!"},
+  refund_request:{
+    en:"Hi, no problem, we can help you! You get a full refund within 7 days of buying the course, if you've watched less than 30% of it. Otherwise, we can switch you to another course. Please share your course progress with us. Thank you!",
+    hi:"Hi, no problem, hum aapki help kar sakte hain! Course purchase ke 7 din ke andar full refund mil jata hai, agar course 30% se kam dekha ho to. Warna hum aapko doosre course mein switch kar sakte hain. Please apna course progress share kijiye. Thank you!"},
+  certificate_not_received:{
+    en:"Hi, congratulations on completing the course! Certificates are issued within 24 hours of passing the final test. If you don't get it after 24 hours, send us your registered phone number and course name, and we'll check. Thank you!",
+    hi:"Hi, congratulations course complete karne ke liye! Certificate final test pass karne ke 24 hours ke andar issue ho jata hai. Agar 24 hours ke baad bhi na mile, to apna registered phone number aur course name bhej dijiye, hum check karenge. Thank you!",
+    en_test:"Hi, congratulations on passing the test! Certificates are issued within 24 hours of the final test. If you don't get it after 24 hours, send us your registered phone number and course name, and we'll check. Thank you!",
+    hi_test:"Hi, congratulations test pass karne ke liye! Certificate final test ke 24 hours ke andar issue ho jata hai. Agar 24 hours ke baad bhi na mile, to apna registered phone number aur course name bhej dijiye, hum check karenge. Thank you!",
+    en_link:"Hi, sorry for the trouble! Please share your registered phone number and a screenshot of the link, and we'll check it for you. Thank you!",
+    hi_link:"Hi, sorry for the trouble! Please apna registered phone number aur link ka screenshot bhej dijiye, hum check karenge. Thank you!",
+    en_name:"Hi, sorry for the trouble! Name corrections on certificates take 48 hours. Please send your registered phone number and the correct spelling, and we'll update it. Thank you!",
+    hi_name:"Hi, sorry for the trouble! Certificate pe naam correction mein 48 hours lagte hain. Please apna registered phone number aur sahi spelling bhej dijiye, hum update kar denge. Thank you!"},
+  login_issue:{
+    en:"Hi, sorry for the trouble! Please tell us what error you see when you log in, and send your registered phone number. We'll check. Thank you!",
+    hi:"Hi, sorry for the trouble! Please batao login karte waqt kya error aa raha hai, aur apna registered phone number bhej dijiye, hum check karenge. Thank you!",
+    en_otp:"Hi, sorry for the trouble! Please wait a few minutes, request the OTP again and check that the number is correct. If it still doesn't come, send us your registered phone number and we'll check. Thank you!",
+    hi_otp:"Hi, sorry for the trouble! Thodi der wait karke OTP dobara request karein aur check kar lijiye ki number sahi hai. Phir bhi na aaye, to apna registered phone number bhej dijiye, hum check karenge. Thank you!",
+    en_notfound:"Hi, sorry for the trouble! Please check that you're logging in with the same number you used to buy the course. If it still says user not found, send us your registered phone number and we'll check. Thank you!",
+    hi_notfound:"Hi, sorry for the trouble! Check kar lijiye ki aap usi number se login kar rahe hain jisse course kharida tha. Phir bhi user not found aaye, to apna registered phone number bhej dijiye, hum check karenge. Thank you!",
+    en_reset:"Hi, sorry for the trouble! Please wait a few minutes, request the reset link again and check your spam folder. If it still doesn't come, send us your registered phone number and we'll check. Thank you!",
+    hi_reset:"Hi, sorry for the trouble! Thodi der wait karke reset link dobara request karein aur spam folder bhi check kar lijiye. Phir bhi na aaye, to apna registered phone number bhej dijiye, hum check karenge. Thank you!",
+    en_loop:"Hi, sorry for the trouble! Please update the app and log in again. If it still logs you out, send us your registered phone number and a screenshot, and we'll check. Thank you!",
+    hi_loop:"Hi, sorry for the trouble! Please app update karke dobara login kariye. Phir bhi logout ho raha ho, to apna registered phone number aur screenshot bhej dijiye, hum check karenge. Thank you!"},
+  course_access:{
+    en:"Hi, sorry for the trouble! Please log out, log back in and open the course again. If it still doesn't work, share your registered phone number and a screenshot, and we'll check your access. Thank you!",
+    hi:"Hi, sorry for the trouble! Please ek baar log out karke dobara login kariye aur course kholiye. Phir bhi na chale, to apna registered phone number aur screenshot bhej dijiye, hum access check karenge. Thank you!",
+    en_locked:"Hi, sorry for the trouble! Please log out, log back in and open the module again. If it's still locked, share your registered phone number and a screenshot, and we'll check your access. Thank you!",
+    hi_locked:"Hi, sorry for the trouble! Please ek baar log out karke dobara login kariye aur module kholiye. Phir bhi locked ho, to apna registered phone number aur screenshot bhej dijiye, hum access check karenge. Thank you!",
+    en_notopen:"Hi, sorry for the trouble! Please update the app and open the course again. If it still doesn't open, share your registered phone number and a screenshot, and we'll check. Thank you!",
+    hi_notopen:"Hi, sorry for the trouble! Please app update karke course dobara kholiye. Phir bhi na khule, to apna registered phone number aur screenshot bhej dijiye, hum check karenge. Thank you!",
+    en_find:"Hi, sorry for the trouble! Please log in on the app and check your purchased courses. If it's not there, share your registered phone number and the course name, and we'll check. Thank you!",
+    hi_find:"Hi, sorry for the trouble! Please app mein login karke apne purchased courses check kar lijiye. Wahan na dikhe, to apna registered phone number aur course name bhej dijiye, hum check karenge. Thank you!",
+    en_media:"Hi, sorry for the trouble! Please check your internet connection and play the lesson again. If the audio or video still doesn't work, share your registered phone number and the lesson name, and we'll check. Thank you!",
+    hi_media:"Hi, sorry for the trouble! Please internet connection check karke lesson dobara chalaiye. Phir bhi audio ya video na chale, to apna registered phone number aur lesson ka naam bhej dijiye, hum check karenge. Thank you!"},
+  price_question:{
+    en:"Hi! Each course is Rs 249, and Data Analytics Pro is Rs 1,499. Which course are you interested in? Thank you!",
+    hi:"Hi! Har course Rs 249 ka hai, aur Data Analytics Pro Rs 1,499 ka hai. Aap kis course mein interested hain, bata dijiye. Thank you!",
+    en_dap:"Hi! Data Analytics Pro is Rs 1,499. You can also start with our Rs 249 courses. Which course are you interested in? Thank you!",
+    hi_dap:"Hi! Data Analytics Pro ki fees Rs 1,499 hai. Aap humare Rs 249 wale courses se bhi start kar sakte hain. Aap kis course mein interested hain, bata dijiye. Thank you!",
+    en_emi:"Hi! EMI is not available right now. Data Analytics Pro is Rs 1,499, and our other courses are Rs 249. Thank you!",
+    hi_emi:"Hi! Abhi EMI option available nahi hai. Data Analytics Pro Rs 1,499 ka hai, aur baaki courses Rs 249 ke hain. Thank you!",
+    en_discount:"Hi! We don't have any discount codes right now. Each course is Rs 249, and Data Analytics Pro is Rs 1,499. Thank you!",
+    hi_discount:"Hi! Abhi koi discount code available nahi hai. Har course Rs 249 ka hai, aur Data Analytics Pro Rs 1,499 ka hai. Thank you!"},
+  job_guarantee_question:{
+    en:"Hi, no, we don't guarantee jobs, placements or internships. The course gives you skills, practice and a certificate you can use in your resume and interviews. Thank you!",
+    hi:"Hi, nahi, hum job, placement ya internship guarantee nahi dete. Course aapko skills, practice aur certificate deta hai jo aap resume aur interviews mein use kar sakte hain. Thank you!"},
+  stop_messages:{
+    en:"You've been unsubscribed. You won't get any more messages from us.",
+    hi:"Aapko unsubscribe kar diya gaya hai. Ab aapko humare messages nahi aayenge."},
+};
+const isNameFix = m => /\bnaam\b|\bname\b|spelling/i.test(m||"");
+// Sub-type of the problem, so the reply answers what the customer already said
+function subtypeOf(r){ const m=normalise(r.message);
+  if(r.intent==="payment_failed") return /pending/.test(m)?"pending":"";
+  if(r.intent==="certificate_not_received"){ if(isNameFix(m)) return "name"; if(/link|download/.test(m)) return "link"; if(/\btest\b|\bpass/.test(m)) return "test"; return ""; }
+  if(r.intent==="login_issue"){ if(/\botp\b/.test(m)) return "otp"; if(/user not found|not registered/.test(m)) return "notfound";
+    if(/password|reset/.test(m)) return "reset"; if(/loop|logout|log out|logs? me out/.test(m)) return "loop"; }
+  if(r.intent==="course_access"){ if(/\blocked\b/.test(m)) return "locked"; if(/audio|video|play/.test(m)) return "media";
+    if(/where|kahan|find|dhoond/.test(m)) return "find"; if(/khul|open|crash/.test(m)) return "notopen"; }
+  if(r.intent==="price_question"){ if(/\bemi\b|installment|kisht/.test(m)) return "emi"; if(/discount|coupon|code|offer/.test(m)) return "discount"; if(/data analytics|1499|1,499/.test(m)) return "dap"; }
+  return ""; }
+function baseFor(r){ const lang=langOf(r.message)==="English"?"en":"hi", b=BASE[r.intent]||{}, sub=subtypeOf(r);
+  return (sub&&b[lang+"_"+sub]) || b[lang]; }
+
+// Guardrails checked in code after every draft: [regex, label]
+const NEED = {
+  payment_failed:[[/5\s*(?:-|–|to)\s*7\s*working days/i,"states 5-7 working days"],[/upi transaction id/i,"asks for UPI transaction ID"],[/sorry/i,"acknowledges the problem"]],
+  refund_request:[[/7\s*(?:days|din)/i,"states 7-day window"],[/30\s*%/,"states under-30% condition"],[/switch/i,"offers a course switch"]],
+  certificate_not_received:[],
+  login_issue:[[/sorry/i,"acknowledges the problem"]],
+  course_access:[[/sorry/i,"acknowledges the problem"]],
+  price_question:[[/249/,"states Rs 249"],[/1,?499/,"states Rs 1,499"]],
+  job_guarantee_question:[[/(?:do not|don'?t|never)\s+(?:promise|guarantee)|(?:promise|guarantee)\s+nahi|\bno guarantee/i,"says no job guarantee"],[/skill/i,"mentions skills"],[/certificate/i,"mentions certificate"],[/practice/i,"mentions practice"]],
+  stop_messages:[[/unsubscrib/i,"confirms unsubscribe"]],
+};
+const PHONE_OK = ["login_issue","certificate_not_received","course_access"];
+const ALLOWED_NUMS = {payment_failed:["5","7"],refund_request:["7","30"],certificate_not_received:["24","48"],price_question:["249","1499"]};
+const BAN = [
+  [/\b(?:guarantee\w*|pakk[ai]|definitely|surely|assured|100\s*%)|\bwe promise\b|promise karte hain/i,"no promises or guarantees"],
+  [/\b(?:today|tomorrow|tonight|soon|shortly|asap|immediately|instant\w*|right away|jaldi|turant|aaj|kal tak|by eod|thoda time|kuch time)\b/i,"no timelines beyond policy"],
+  [/\b(?:email|e-mail|password|aadhaa?r|pan card|bank|card number|account number|address|date of birth|dob)\b|\b(?:apna|apni|your)\s+otp\b|\botp\s+(?:share|bata\w*|de\s*do|dijiye)|\b(?:share|provide|give)\s+(?:\S+\s+){0,3}?otp\b/i,"no personal details asked"],
+  [/\b(?:kripa?ya|krupa?ya|dhanyavaa?d|dhanyawaa?d|asuvidha|kshama|anurodh|sahayata|prapt|uplabdh|sampark)\b/i,"no formal Hindi"],
+  [/hope this helps|let us know if|feel free|any other (?:questions|queries)|happy to help|glad to help|koi aur (?:sawaa?l|query|question)|aur kuch (?:help|madad)/i,"no filler"],
+  [/refund (?:is |has been )?(?:approved|processed|initiated)/i,"does not approve a refund"],
+];
+const HINGLISH = /\b(hai|hain|kya|nahi|nahin|kab|chahiye|kiya|ka|ke|ki|ho|gaya|milega|milegi|mat|bhejo|baar|raha|rahi|aa|liye|wale|kyun|dilwaoge|paisa|kat|mera|meri|karo|karte|jata|khul|pehle|liya|galti|se|pe|kitne|itna|band|kar|aur|bhi|phir|apna|apne|aap|aapko|aapki|hum|humare|karenge|karke|dijiye|kijiye|lijiye|kariye|mein|kaunsa|batao|bata|dobara|agar|warna|wala|toh)\b/gi;
+
+// Verified model IDs and $/1M token prices (see Settings note). cw/cr for non-Haiku-5.5 are estimates.
+const MODELS = {
+  "claude-haiku-5-5":{in:0.10,out:0.50,cw:0.125,cr:0.01},
+  "claude-haiku-4-5":{in:1,out:5,cw:1.25,cr:0.10},
+  "claude-sonnet-5-5":{in:2,out:10,cw:2.5,cr:0.20},
+  "claude-sonnet-4-6":{in:3,out:15,cw:3.75,cr:0.30},
+};
+function applyModelPrices(){ const p=MODELS[$("model").value];
+  if(p){ $("pIn").value=p.in; $("pOut").value=p.out; $("pCw").value=p.cw; $("pCr").value=p.cr; }
+  else notice(`No known price for ${$("model").value}. Enter its prices under Settings before running, or spend will be wrong.`,"warn"); }
+async function listModels(){
+  const key=$("apiKey").value.trim(); if(!key) return notice("Paste your API key first.","warn");
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/models?limit=100",{headers:{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    const ids=(j.data||[]).map(m=>m.id), sel=$("model"), have=new Set([...sel.options].map(o=>o.value));
+    ids.filter(id=>!have.has(id)).forEach(id=>{ const o=document.createElement("option"); o.value=id; o.textContent=id+" (price unknown)"; sel.appendChild(o); });
+    const ok=[...sel.options].filter(o=>ids.includes(o.value)).map(o=>o.value), cur=sel.value;
+    notice(ids.length?`Your key can use ${ids.length} models. ${ids.includes(cur)?`${cur} is available.`:`${cur} is NOT available to this key; pick one it can use, e.g. ${ok[0]||ids[0]}.`}`:"The API returned no models for this key.", ids.includes(cur)?"ok":"warn");
+  }catch(e){ notice("Could not list models: "+e.message,"err"); }
+}
+
+// ================= State =================
+const S = {rows:[], usage:[], page:0, per:25, sel:null, fileName:""};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (s.trim().match(/\S+/g) || []).length;
+
+function notice(msg, kind="info"){ $("notice").innerHTML = msg ? `<div class="notice n-${kind}">${esc(msg)}</div>` : ""; }
+
+// ================= Core logic =================
+function normalise(t){ let s=(t||"").trim().toLowerCase().replace(/\s+/g," "); s=s.replace(PREFIX,"").trim(); s=s.replace(SUFFIX,"").trim(); return s; }
+function regexClassify(n){ for(const [intent,tid,re] of TEMPLATES){ if(re.test(n)) return [intent,tid]; } return [null,null]; }
+function langOf(t){ if(/[\u0900-\u097F]/.test(t||"")) return "Hindi"; return isHinglish(t)?"Hinglish":"English"; }
+function isHinglish(t){ const m=(normalise(t).match(HINGLISH)||[]); return m.length>=1; }
+
+const CACHE_KEY="pk_label_cache_v1";
+function loadCache(){ try{ return JSON.parse(localStorage.getItem(CACHE_KEY)||"{}"); }catch(e){ return {}; } }
+function saveCache(c){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(c)); }catch(e){} }
+
+function price(){ return {in:+$("pIn").value||0,out:+$("pOut").value||0,cw:+$("pCw").value||0,cr:+$("pCr").value||0}; }
+function logUsage(step, n, u){
+  const p=price(), cw=u.cache_creation_input_tokens||0, cr=u.cache_read_input_tokens||0;
+  const cost=(u.input_tokens*p.in + u.output_tokens*p.out + cw*p.cw + cr*p.cr)/1e6;
+  S.usage.push({time:new Date().toISOString(), step, model:$("model").value.trim(), messages:n, input:u.input_tokens, output:u.output_tokens, cache_write:cw, cache_read:cr, cost_usd:cost});
+}
+
+async function callClaude(system, user, maxTokens){
+  const key=$("apiKey").value.trim();
+  const r = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+      "x-api-key":key,"anthropic-version":"2023-06-01","content-type":"application/json",
+      "anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:$("model").value.trim(),max_tokens:maxTokens,
+      system:[{type:"text",text:system,cache_control:{type:"ephemeral"}}],
+      messages:[{role:"user",content:user}]})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+  return j;
+}
+
+async function withRetry(fn){
+  let last; for(let a=0;a<3;a++){ try{ return await fn(); }catch(e){ last=e; if(/authentication|invalid x-api-key|401/i.test(e.message)) break; await new Promise(r=>setTimeout(r,1000*2**a)); } }
+  throw last;
+}
+
+async function llmClassify(items){ // items: [{id,text}]
+  const out={}, B=Math.max(1,Math.min(100,+$("batch").value||25));
+  for(let i=0;i<items.length;i+=B){
+    const chunk=items.slice(i,i+B);
+    $("progress").textContent=`LLM classifying ${Math.min(i+B,items.length)} / ${items.length} unique messages…`;
+    const j = await withRetry(()=>callClaude(CLASSIFY_PROMPT, JSON.stringify(chunk), 40*chunk.length+100));
+    logUsage("classify", chunk.length, j.usage); renderUsage();
+    let raw=(j.content&&j.content[0]&&j.content[0].text)||"[]";
+    raw=raw.slice(raw.indexOf("["), raw.lastIndexOf("]")+1);
+    try{ for(const o of JSON.parse(raw)){ out[String(o.id)]={intent:INTENTS.includes(o.intent)?o.intent:null, conf:+o.confidence||0}; } }
+    catch(e){ console.warn("Bad JSON from model", raw); }
+  }
+  return out;
+}
+
+async function runPipeline(){
+  if(!S.rows.length){ notice("Load a CSV first.","warn"); return; }
+  const cache=loadCache(), thr=+$("thr").value||0.7, validate=$("validate").checked, hasKey=!!$("apiKey").value.trim();
+  for(const r of S.rows){
+    r.norm=normalise(r.message); r.intent=""; r.source=""; r.conf=""; r.template=""; r.flag=""; delete r.llm_intent; delete r.llm_conf;
+    const [intent,tid]=regexClassify(r.norm);
+    if(intent){ Object.assign(r,{intent,template:tid,source:"regex",conf:1}); }
+    else if(cache[r.norm]){ Object.assign(r,{intent:cache[r.norm].intent,source:"cache",conf:cache[r.norm].conf}); if(r.conf<thr) r.flag="low_confidence"; }
+  }
+  const pending=[...new Set(S.rows.filter(r=>!r.source).map(r=>r.norm))];
+  const toSend=new Set(pending); if(validate) S.rows.forEach(r=>toSend.add(r.norm));
+  let llm={};
+  if(toSend.size && hasKey){
+    const items=[...toSend].map((t,i)=>({id:"k"+i,text:t})), back={}; items.forEach(x=>back[x.id]=x.text);
+    try{ const res=await llmClassify(items); for(const id in res) llm[back[id]]=res[id]; }
+    catch(e){ notice("LLM call failed: "+e.message+". Rule results are kept; unmatched messages stay unclassified.","err"); }
+  }
+  for(const r of S.rows){
+    const g=llm[r.norm];
+    if(!r.source){
+      if(g&&g.intent){ Object.assign(r,{intent:g.intent,source:"llm",conf:g.conf}); cache[r.norm]={intent:g.intent,conf:g.conf}; if(g.conf<thr) r.flag="low_confidence"; }
+      else { Object.assign(r,{intent:"unclassified",source:"none",conf:"",flag:"needs_review"}); }
+    }
+    if(validate&&g){ r.llm_intent=g.intent; r.llm_conf=g.conf; if(r.source==="regex"&&g.intent!==r.intent) r.flag="rule_llm_disagree"; }
+  }
+  saveCache(cache);
+  const none=S.rows.filter(r=>r.source==="none").length;
+  if(pending.length && !hasKey) notice(`${none} messages matched no rule and no cached label. Add an API key and run again to classify them with the LLM.`,"warn");
+  else if(!document.querySelector("#notice .n-err")) notice(`Done: ${S.rows.length} rows tagged.`,"ok");
+  $("progress").textContent=`Finished ${new Date().toLocaleTimeString()}.`;
+  S.page=0; renderAll();
+}
+
+// ================= Reply drafting =================
+function checkReply(r, text){
+  const res=[], t=text||"", n=words(t), stop=r.intent==="stop_messages", sub=subtypeOf(r), m=normalise(r.message);
+  const want=langOf(r.message)==="English"?"English":"Hinglish";
+  const got=/[ऀ-ॿ]/.test(t)?"Devanagari":(isHinglish(t)?"Hinglish":"English");
+  res.push([n<60, `${n} words (limit: under 60)`]);
+  res.push([!/\p{Extended_Pictographic}/u.test(t), "no emojis"]);
+  res.push([got===want, `${want} in Latin script${got!==want?` (got ${got})`:""}`]);
+  if(stop){
+    res.push([!/\n/.test(t.trim()) && n<=15 && t.trim().split(/[.!?]+(?:\s+|$)/).filter(Boolean).length<=2 && !/^\s*(?:hi|hello|hey)\b/i.test(t), "one line, 15 words max, no greeting"]);
+  } else {
+    res.push([/^\s*(?:hi|hello|hey|namaste)\b/i.test(t), "starts with a greeting"]);
+    res.push([/\b(?:thank|thanks|thx|shukriya)\b/i.test(t), "says thank you"]);
+  }
+  const need=(NEED[r.intent]||[]).slice();
+  if(r.intent==="certificate_not_received"){
+    if(sub==="name") need.push([/48\s*hours/i,"states 48 hours for name correction"]);
+    else if(sub==="link") need.push([/sorry/i,"acknowledges the problem"]);
+    else need.push([/24\s*hours/i,"states 24 hours"],[/congrat/i,"congratulates"]);
+  }
+  if(r.intent==="price_question"){
+    if(/discount|coupon|code|offer/.test(m)) need.push([/no discount|(?:do not|don'?t) have any discount|koi discount|discount codes? (?:available )?nahi/i,"says no discount codes"]);
+    if(/\bemi\b|installment|kisht/.test(m)) need.push([/emi(?: option)? (?:is )?(?:not available|available nahi)|emi nahi|no emi/i,"says EMI not available"]);
+  }
+  for(const [re,label] of need) res.push([re.test(t), label]);
+  const tNeg=t.replace(/(?:do not|don'?t|never|no)\s+(?:\w+\s+){0,1}guarantee\w*|guarantee\w*\s+nahi/gi,"");
+  for(const [re,label] of BAN) res.push([!re.test(tNeg), label]);
+  const phoneAsk=/\b(?:phone|mobile|contact)\s+(?:number|no)\b/i.test(t.replace(/registered phone number/ig,""));
+  const regAsk=/registered phone number/i.test(t);
+  res.push([!phoneAsk && (!regAsk || PHONE_OK.includes(r.intent)), "phone number only as registered number (login, certificate, access)"]);
+  const allowed=new Set([...(ALLOWED_NUMS[r.intent]||[]), ...((r.message||"").match(/\d[\d,]*/g)||[]).map(x=>x.replace(/,/g,""))]);
+  const bad=(t.match(/\d[\d,]*/g)||[]).map(x=>x.replace(/,/g,"")).filter(x=>!allowed.has(x));
+  res.push([!bad.length, bad.length?`number not in policy: ${bad.join(", ")}`:"only policy numbers"]);
+  return res;
+}
+const passes = c => c.every(x=>x[0]);
+
+async function draftOne(r, feedback){
+  const lang=langOf(r.message)==="English"?"en":"hi", base=baseFor(r);
+  if(!feedback) r.attempts=[];
+  if(!base){ r.draft=""; r.status="failed"; r.checks=[[false,"no base reply for intent "+r.intent]]; return; }
+  if(!$("apiKey").value.trim()){ r.draft=base; r.draftSource="template"; }
+  else {
+    let user=`Customer message: ${JSON.stringify(r.message)}\nIntent: ${r.intent}\nLanguage: ${lang==="hi"?"Hinglish (Latin script)":"English"}\nBase reply: ${base}`;
+    if(feedback) user+=`\nYour previous draft failed these checks, fix them: ${feedback}`;
+    const j=await withRetry(()=>callClaude(REPLY_PROMPT,user,200));
+    logUsage("draft",1,j.usage);
+    r.draft=((j.content&&j.content[0]&&j.content[0].text)||"").trim(); r.draftSource="llm";
+  }
+  r.checks=checkReply(r,r.draft);
+  if(!passes(r.checks) && r.draftSource==="llm") r.attempts.push({text:r.draft, fails:r.checks.filter(c=>!c[0]).map(c=>c[1])});
+  if(!passes(r.checks) && r.draftSource==="llm" && !feedback){
+    return draftOne(r, r.checks.filter(c=>!c[0]).map(c=>c[1]).join("; "));
+  }
+  if(!passes(r.checks) && r.draftSource==="llm"){ // fall back to the safe base reply
+    r.draft=base; r.draftSource="template (fallback)"; r.checks=checkReply(r,r.draft);
+  }
+  r.status=passes(r.checks)?"draft":"failed";
+}
+
+async function draftSelected(){
+  const sel=S.rows.filter(r=>r.selected);
+  if(!sel.length){ notice("Tick the messages to draft first.","warn"); return; }
+  const bad=sel.filter(r=>!INTENTS.includes(r.intent));
+  if(bad.length){ notice(`${bad.length} selected rows have no valid intent. Fix their intent first.`,"warn"); return; }
+  $("draftBtn").disabled=true;
+  try{
+    let i=0; for(const r of sel){ i++; $("progress").textContent=`Drafting ${i} / ${sel.length}…`; await draftOne(r); renderUsage(); }
+    notice(`Drafted ${sel.length} replies${$("apiKey").value.trim()?"":" from the policy templates (no API key set)"}. Review and approve them.`,"ok");
+  }catch(e){ notice("Drafting stopped: "+e.message,"err"); }
+  $("draftBtn").disabled=false; $("progress").textContent="Drafting finished."; renderAll();
+}
+
+// ================= Rendering =================
+function filtered(){
+  const q=$("q").value.trim().toLowerCase(), fl=$("fLang").value, fi=$("fIntent").value, fs=$("fSource").value, st=$("fStatus").value;
+  return S.rows.filter(r=>{
+    if(fl&&langOf(r.message)!==fl) return false;
+    if(fi&&r.intent!==fi) return false;
+    if(fs&&r.source!==fs) return false;
+    if(st==="flagged"&&!r.flag) return false;
+    if(st==="selected"&&!r.selected) return false;
+    if(st==="draft"&&!r.draft) return false;
+    if(st==="approved"&&r.status!=="approved") return false;
+    if(st==="failed"&&r.status!=="failed") return false;
+    if(q&&!(`${r.message_id} ${r.message} ${r.draft||""} ${r.intent}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function renderTable(){
+  const f=filtered(), pages=Math.max(1,Math.ceil(f.length/S.per)); S.page=Math.min(S.page,pages-1);
+  const slice=f.slice(S.page*S.per,(S.page+1)*S.per);
+  const opts=v=>INTENTS.concat(v&&!INTENTS.includes(v)?[v]:[]).map(i=>`<option ${i===v?"selected":""}>${esc(i)}</option>`).join("");
+  $("tbody").innerHTML = slice.map(r=>`<tr data-id="${esc(r.message_id)}" class="${S.sel===r.message_id?"sel":""}">
+    <td><input type="checkbox" class="pick" ${r.selected?"checked":""} aria-label="Select ${esc(r.message_id)}"></td>
+    <td style="font-weight:500">${esc(r.message_id)}</td>
+    <td>${esc(r.message)}${r.flag?` <span class="flag">${esc(r.flag)}</span>`:""}${r.llm_intent&&r.llm_intent!==r.intent?`<div class="small muted">LLM says ${esc(r.llm_intent)}</div>`:""}</td>
+    <td>${esc(langOf(r.message))}</td>
+    <td>${r.intent?`<select class="intentSel" aria-label="Intent for ${esc(r.message_id)}" style="height:32px;font-size:12px;max-width:100%">${opts(r.intent)}</select>`:""}</td>
+    <td>${r.source?`<span class="chip src-${esc(r.source)}">${esc(r.source)}</span>`:""}</td>
+    <td>${r.conf===""||r.conf==null?"":(+r.conf).toFixed(2)}</td>
+    <td>${r.status?`<span class="st-${esc(r.status)}">${esc(r.status[0].toUpperCase()+r.status.slice(1))}</span>`:"—"}</td></tr>`).join("") ||
+    `<tr><td colspan="8" class="muted" style="padding:20px">${S.rows.length?"No rows match the filters.":"No data yet."}</td></tr>`;
+  $("pageInfo").textContent = f.length?`${S.page*S.per+1}–${Math.min((S.page+1)*S.per,f.length)} of ${f.length} (total ${S.rows.length})`:"";
+  $("prev").disabled=S.page===0; $("next").disabled=S.page>=pages-1;
+  $("draftBtn").textContent=`Draft replies for selected (${S.rows.filter(r=>r.selected).length})`;
+}
+function renderPane(){
+  const r=S.rows.find(x=>x.message_id===S.sel);
+  if(!r){ $("pane").innerHTML='<div class="muted">Click a row to review it.</div>'; return; }
+  const lang=langOf(r.message);
+  const checks=r.draft?checkReply(r,r.draft):[];
+  $("pane").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Reply · ${esc(r.message_id)}</h2><span class="muted small">${lang} · ${esc(r.intent)}</span></div>
+    <div style="background:#F4F4F5;border-radius:8px;padding:10px;font-size:13px">${esc(r.message)}</div>
+    <div class="muted small">Normalised: <code>${esc(r.norm)}</code>${r.template?` · rule ${esc(r.template)}`:""}</div>
+    <label class="f">Draft reply ${r.draftSource?`(${esc(r.draftSource)})`:""}<textarea id="draftText" rows="5" placeholder="No draft yet. Select the row and click Draft, or type one.">${esc(r.draft||"")}</textarea></label>
+    <ul class="checks" id="checkList">${checks.map(c=>`<li class="${c[0]?"pass":"fail"}">${c[0]?"✓":"✗"} ${esc(c[1])}</li>`).join("")}</ul>
+    <div class="row"><button class="ok" id="approve" style="flex:1 1 90px;height:44px">Approve</button><button id="saveEdit" style="flex:1 1 90px;height:44px">Save edit</button><button id="regen" style="flex:1 1 90px;height:44px">${r.draft?"Regenerate":"Draft"}</button></div>
+    ${(r.attempts&&r.attempts.length)?`<details open><summary>Haiku drafts rejected by the checks (${r.attempts.length})</summary>${r.attempts.map(a=>`<div style="margin-top:8px;font-size:13px;background:#FEF2F2;border-radius:8px;padding:8px"><div>${esc(a.text)}</div><div class="fail small" style="margin-top:4px">✗ ${esc(a.fails.join("; "))}</div></div>`).join("")}</details>`:""}
+    ${r.status==="approved"?'<div class="notice n-ok">Approved. It will be in the submission CSV.</div>':""}`;
+  $("draftText").oninput=()=>{ const c=checkReply(r,$("draftText").value); $("checkList").innerHTML=c.map(x=>`<li class="${x[0]?"pass":"fail"}">${x[0]?"✓":"✗"} ${esc(x[1])}</li>`).join(""); };
+  $("saveEdit").onclick=()=>{ r.draft=$("draftText").value.trim(); r.draftSource="edited"; r.checks=checkReply(r,r.draft); r.status=passes(r.checks)?"draft":"failed"; renderAll(); };
+  $("approve").onclick=()=>{ const t=$("draftText").value.trim(); if(!t) return notice("Nothing to approve yet.","warn"); r.draft=t; r.checks=checkReply(r,t);
+    if(!passes(r.checks) && !confirm("This draft fails some checks. Approve anyway?")) return; r.status="approved"; renderAll(); };
+  $("regen").onclick=async()=>{ if(!INTENTS.includes(r.intent)) return notice("Set a valid intent first.","warn"); $("regen").disabled=true;
+    try{ await draftOne(r); notice("",""); }catch(e){ notice("Draft failed: "+e.message,"err"); } renderUsage(); renderAll(); };
+}
+function bars(el, counts, total){
+  const max=Math.max(1,...Object.values(counts));
+  el.innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)}</span><div class="bar" style="width:${(v/max*100).toFixed(1)}%"></div><span>${v}${total?` <span class="muted small">${(v/total*100).toFixed(0)}%</span>`:""}</span>`).join("") || '<span class="muted">—</span><span></span><span></span>';
+}
+function renderUsage(){
+  const tot=S.usage.reduce((a,u)=>a+u.cost_usd,0), n=S.rows.length, fx=+$("fx").value;
+  $("usageBody").innerHTML=S.usage.slice().reverse().map(u=>`<tr><td>${esc(u.step)}</td><td>${u.messages}</td><td>${u.input}</td><td>${u.output}</td><td>${u.cache_read+u.cache_write}</td><td>$${u.cost_usd.toFixed(6)}</td></tr>`).join("");
+  const tin=S.usage.reduce((a,u)=>a+u.input+u.cache_read+u.cache_write,0), tout=S.usage.reduce((a,u)=>a+u.output,0);
+  $("usageSum").textContent = S.usage.length?`${S.usage.length} calls · ${tin} input tokens · ${tout} output tokens · $${tot.toFixed(6)}`:"No API calls yet.";
+  $("kUsd").textContent="$"+tot.toFixed(4);
+  $("kInr").textContent= fx>0 ? "₹"+(tot*fx).toFixed(2) : "enter rate";
+  $("kPer").textContent= n? "$"+(tot/n*1000).toFixed(4) : "—";
+}
+function renderStats(){
+  const n=S.rows.length, c=k=>S.rows.filter(r=>r.source===k).length;
+  const uniq=new Set(S.rows.map(r=>r.norm||normalise(r.message))).size;
+  $("kRows").textContent=n;
+  $("sNorm").textContent=n?`${n} → ${uniq} unique`:"—";
+  $("sRegex").textContent=n?`${c("regex")} matched`:"—";
+  $("sCache").textContent=n?`${c("cache")} hits`:"—";
+  $("sLlm").textContent=n?`${c("llm")} tagged`:"—";
+  $("sFlag").textContent=n?`${S.rows.filter(r=>r.flag).length} flagged`:"—";
+  $("kCov").textContent=n&&S.rows.some(r=>r.source)?`${((c("regex")+c("cache"))/n*100).toFixed(1)}%`:"—";
+  const d=S.rows.filter(r=>r.draft).length, a=S.rows.filter(r=>r.status==="approved").length;
+  $("kDrafts").textContent=`${a} / ${d}`;
+  const ic={}; S.rows.forEach(r=>{ if(r.intent) ic[r.intent]=(ic[r.intent]||0)+1; }); bars($("bars"),ic,n);
+  const sc={}; S.rows.forEach(r=>{ if(r.source) sc[r.source]=(sc[r.source]||0)+1; }); bars($("srcBars"),sc,n);
+  const v=S.rows.filter(r=>r.llm_intent!==undefined);
+  $("agree").textContent = v.length?`Validation: LLM agrees with the final label on ${v.filter(r=>r.llm_intent===r.intent).length} of ${v.length} rows (${(v.filter(r=>r.llm_intent===r.intent).length/v.length*100).toFixed(1)}%).`:"";
+  const fi=$("fIntent"), cur=fi.value; fi.innerHTML='<option value="">All intents</option>'+INTENTS.concat(S.rows.some(r=>r.intent==="unclassified")?["unclassified"]:[]).map(i=>`<option ${i===cur?"selected":""}>${i}</option>`).join("");
+}
+function renderAll(){ renderStats(); renderTable(); renderPane(); renderUsage(); }
+
+// ================= CSV in/out =================
+function parseCSV(text){
+  text=text.replace(/^﻿/,""); const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){ row.push(f); f=""; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=ch; }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+function loadCSV(text, name){
+  const rows=parseCSV(text); if(rows.length<2) return notice("The file has no data rows.","err");
+  const h=rows[0].map(x=>x.trim().toLowerCase()), iId=h.indexOf("message_id"), iMsg=h.indexOf("message"), iAt=h.indexOf("received_at");
+  if(iId<0||iMsg<0) return notice("The CSV needs columns named message_id and message.","err");
+  S.rows=rows.slice(1).map((r,k)=>({message_id:(r[iId]||"").trim()||("row"+(k+2)), received_at:iAt>=0?r[iAt]:"", message:r[iMsg]||"", selected:false}));
+  const ids=new Set(), dup=S.rows.filter(r=>ids.has(r.message_id)||!ids.add(r.message_id)).length;
+  S.fileName=name; S.sel=null; S.page=0;
+  $("fileInfo").textContent=`Loaded ${name}: ${S.rows.length} rows${dup?`, ${dup} duplicate IDs`:""}`;
+  notice(`Loaded ${S.rows.length} rows. Click Run pipeline.`,"info"); $("progress").textContent="Ready to run."; renderAll();
+}
+const csvCell = v => `"${String(v??"").replace(/"/g,'""')}"`;
+function download(name, text, type="text/csv"){ const b=new Blob([text],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function exportSub(){
+  if(!S.rows.length) return notice("Nothing to export.","warn");
+  if(S.rows.some(r=>!INTENTS.includes(r.intent)) && !confirm("Some rows are not tagged with one of the 8 intents. Export anyway?")) return;
+  download("intents_and_replies.csv", ["message_id,intent,draft_reply", ...S.rows.map(r=>[r.message_id,r.intent,r.status==="approved"?r.draft:""].map(csvCell).join(","))].join("\r\n"));
+}
+function exportFull(){
+  const cols=["message_id","received_at","message","language","normalised","template","intent","source","confidence","flag","llm_intent","llm_confidence","draft_reply","draft_source","status"];
+  download("full_results.csv",[cols.join(","),...S.rows.map(r=>[r.message_id,r.received_at,r.message,langOf(r.message),r.norm,r.template,r.intent,r.source,r.conf,r.flag,r.llm_intent,r.llm_conf,r.draft,r.draftSource,r.status].map(csvCell).join(","))].join("\r\n"));
+}
+
+// ================= Events =================
+const drop=$("drop"), file=$("file");
+drop.onclick=()=>file.click(); drop.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); file.click(); } };
+drop.ondragover=e=>{ e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{ e.preventDefault(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) f.text().then(t=>loadCSV(t,f.name)); };
+file.onchange=()=>{ const f=file.files[0]; if(f) f.text().then(t=>loadCSV(t,f.name)); file.value=""; };
+$("runBtn").onclick=async()=>{ $("runBtn").disabled=true; try{ await runPipeline(); } finally{ $("runBtn").disabled=false; } };
+$("draftBtn").onclick=draftSelected;
+$("clearCache").onclick=()=>{ try{ localStorage.removeItem(CACHE_KEY); }catch(e){} notice("Label cache cleared.","info"); };
+["q","fLang","fIntent","fSource","fStatus"].forEach(id=>$(id).addEventListener("input",()=>{ S.page=0; renderTable(); }));
+$("prev").onclick=()=>{ S.page--; renderTable(); }; $("next").onclick=()=>{ S.page++; renderTable(); };
+$("fx").oninput=renderUsage; $("model").onchange=applyModelPrices; $("listModels").onclick=listModels; ["pIn","pOut","pCw","pCr"].forEach(id=>$(id).addEventListener("input",()=>{}));
+$("selAll").onchange=e=>{ const f=filtered().slice(S.page*S.per,(S.page+1)*S.per); f.forEach(r=>r.selected=e.target.checked); renderTable(); };
+$("tbody").addEventListener("click",e=>{
+  const tr=e.target.closest("tr[data-id]"); if(!tr) return; const r=S.rows.find(x=>x.message_id===tr.dataset.id); if(!r) return;
+  if(e.target.classList.contains("pick")){ r.selected=e.target.checked; renderTable(); return; }
+  if(e.target.classList.contains("intentSel")) return;
+  S.sel=r.message_id; renderTable(); renderPane();
+});
+$("tbody").addEventListener("change",e=>{
+  if(!e.target.classList.contains("intentSel")) return; const r=S.rows.find(x=>x.message_id===e.target.closest("tr").dataset.id);
+  r.intent=e.target.value; r.source="manual"; r.conf=1; r.flag=""; if(r.draft){ r.status="failed"; r.checks=[[false,"intent changed; redraft"]]; }
+  const c=loadCache(); c[r.norm]={intent:r.intent,conf:1}; saveCache(c); renderAll();
+});
+$("expSub").onclick=exportSub; $("expFull").onclick=exportFull;
+$("expUsage").onclick=()=>download("usage.json",JSON.stringify(S.usage,null,1),"application/json");
+renderAll();
+</script>
+</body>
+</html>

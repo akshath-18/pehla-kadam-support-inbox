@@ -1,0 +1,11 @@
+message_id,received_at,message,expected
+U01,2026-12-01 10:00,"Bhai mera paisa wapas karo, course bekaar hai",refund_request
+U02,2026-12-01 10:00,OTP hi nahi aata yaar,login_issue
+U03,2026-12-01 10:00,kitne ka hai python course?,price_question
+U04,2026-12-01 10:00,"Hi, naukri pakki milegi na course ke baad?",job_guarantee_question
+U05,2026-12-01 10:00,messages band karo please,stop_messages
+U06,2026-12-01 10:00,certificate pe naam galat hai,certificate_not_received
+U07,2026-12-01 10:00,"paid twice for same course, refund one",refund_request
+U08,2026-12-01 10:00,app crash ho raha hai video kholte hi,course_access
+U09,2026-12-01 10:00,"Urgent!! STOP sending, also refund chahiye",stop_messages
+U10,2026-12-01 10:00,does the course cost include certificate?,price_question

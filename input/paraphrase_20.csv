@@ -1,0 +1,21 @@
+message_id,received_at,message,expected
+N01,2026-12-10 09:00,"Urgent!! payment fail ho gaya but paisa cut gaya account se asap",payment_failed
+N02,2026-12-10 09:00,"Hi, money debited twice but course not unlocked pls",payment_failed
+N03,2026-12-10 09:00,"Bhai mujhe refund chahiye, course pasand nahi aaya thanks",refund_request
+N04,2026-12-10 09:00,"Please help. cancel kar do mera order, paise wapas chahiye",refund_request
+N05,2026-12-10 09:00,"sir certificate abhi tak nahi mila, test clear kar liya asap",certificate_not_received
+N06,2026-12-10 09:00,"Hello sir, my name is wrong on the certificate pls",certificate_not_received
+N07,2026-12-10 09:00,"Pls reply OTP not coming on my number !!",login_issue
+N08,2026-12-10 09:00,"Hi, password reset link nahi aa raha ?",login_issue
+N09,2026-12-10 09:00,"bhai video play nahi ho raha course me asap",course_access
+N10,2026-12-10 09:00,"Urgent!! module 5 is locked, I already paid",course_access
+N11,2026-12-10 09:00,"Hello sir, Data Analytics Pro ki fees kitni hai?",price_question
+N12,2026-12-10 09:00,"hi, koi coupon code hai kya? thanks",price_question
+N13,2026-12-10 09:00,"Please help. Is EMI available on Data Analytics Pro?",price_question
+N14,2026-12-10 09:00,"Bhai course ke baad placement milega kya !!",job_guarantee_question
+N15,2026-12-10 09:00,"sir will I get a job after this course? pls",job_guarantee_question
+N16,2026-12-10 09:00,"Hi, please don't message me again",stop_messages
+N17,2026-12-10 09:00,"STOP!!! asap",stop_messages
+N18,2026-12-10 09:00,"Bhai whatsapp pe messages bhejna band karo !!",stop_messages
+N19,2026-12-10 09:00,"Urgent!! amount deducted but payment shows failed, refund kab milega?",payment_failed
+N20,2026-12-10 09:00,"Hi, certificate milne ke baad job lagegi kya? pls",job_guarantee_question
